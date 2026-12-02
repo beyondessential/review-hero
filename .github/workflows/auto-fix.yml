@@ -6,7 +6,7 @@ on:
       model:
         description: "OpenRouter model for auto-fix"
         type: string
-        default: z-ai/glm-5.3:nitro
+        default: z-ai/glm-5.4:nitro
       runner:
         description: "GitHub Actions runner for all jobs"
         type: string

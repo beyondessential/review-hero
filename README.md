@@ -272,8 +272,8 @@ Every model call goes through [OpenRouter](https://openrouter.ai/) with the `REV
 
 - Review agents and checkers: GLM 5.3 Flash (`z-ai/glm-5.3-flash:nitro`), with a flat 20-turn budget
 - Triage and suppression matching: GLM 5.3 Flash
-- Consensus and grouping: GLM 5.3 (`z-ai/glm-5.3:nitro`)
-- Auto-fix: the `model` input, GLM 5.3 by default
+- Consensus and grouping: GLM 5.4 (`z-ai/glm-5.4:nitro`)
+- Auto-fix: the `model` input, GLM 5.4 by default
 
 A hidden marker in the PR description can pick another agent model from `ALLOWED_MODELS` in `scripts/lib.mjs`; any other id logs a warning and is ignored.
 
@@ -471,7 +471,7 @@ jobs:
   auto-fix:
     uses: beyondessential/review-hero/.github/workflows/auto-fix.yml@v1
     with:
-      model: z-ai/glm-5.3:nitro
+      model: z-ai/glm-5.4:nitro
       runner: ubuntu-slim       # Runner for trigger check + review fixes
       ci-runner: ubuntu-latest  # Runner when fixing CI failures (may need build tools)
     secrets: inherit
@@ -479,7 +479,7 @@ jobs:
 
 | Input       | Default            | Description |
 |-------------|--------------------|-------------|
-| `model`     | `z-ai/glm-5.3:nitro` | The OpenRouter model used for auto-fix. |
+| `model`     | `z-ai/glm-5.4:nitro` | The OpenRouter model used for auto-fix. |
 | `runner`    | `ubuntu-slim`      | GitHub Actions runner for the trigger check and review-only fixes. |
 | `ci-runner` | `ubuntu-latest`    | GitHub Actions runner used when fixing CI failures (needs build tools, test runners, etc.). Automatically selected when the CI failures checkbox is checked. |
 

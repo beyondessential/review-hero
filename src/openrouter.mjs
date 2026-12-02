@@ -21,7 +21,7 @@ export const OPENROUTER_BASE_URL = "https://openrouter.ai/api";
 export const FILTER_MODEL = "z-ai/glm-5.3-flash:nitro";
 
 /** Consensus and grouping, which weigh findings against each other. */
-export const GROUPING_MODEL = "z-ai/glm-5.3:nitro";
+export const GROUPING_MODEL = "z-ai/glm-5.4:nitro";
 
 /**
  * Tokens added to every request's `max_tokens` for reasoning, which the GLM
