@@ -12,7 +12,7 @@
  *   ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN — Point the Claude CLI at OpenRouter
  *   REVIEW_HERO_APP_ID  — App ID for git commit identity
  *   APP_SLUG            — GitHub App slug (for git commit identity, default: review-hero)
- *   MODEL               — OpenRouter model to use (default: z-ai/glm-5.3:nitro)
+ *   MODEL               — OpenRouter model to use (default: z-ai/glm-5.4:nitro)
  *   FIX_REVIEWS         — 'true' to fix unresolved review comments
  *   FIX_CI              — 'true' to fix CI failures
  *   SAVE_SUPPRESSIONS   — 'true' to save suppressions from thumbs-down feedback
@@ -64,7 +64,7 @@ if (!/^\d+$/.test(prNumber)) {
 
 const appId = process.env.REVIEW_HERO_APP_ID ?? "";
 const appSlug = process.env.APP_SLUG || "review-hero";
-const model = process.env.MODEL || "z-ai/glm-5.3:nitro";
+const model = process.env.MODEL || "z-ai/glm-5.4:nitro";
 const fixReviews = process.env.FIX_REVIEWS === "true";
 const fixCI = process.env.FIX_CI === "true";
 const saveSuppressions = process.env.SAVE_SUPPRESSIONS === "true";

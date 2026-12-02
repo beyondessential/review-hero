@@ -10,8 +10,8 @@ Every model call a review makes goes to a GLM model through OpenRouter. Triage p
 
 - [ ] The review agents run on `z-ai/glm-5.3-flash:nitro`, with a flat 20-turn budget.
 - [ ] Triage and suppression matching run on `z-ai/glm-5.3-flash:nitro`.
-- [ ] Consensus and grouping run on `z-ai/glm-5.3:nitro`.
-- [ ] Auto-fix runs on the workflow's `model` input, `z-ai/glm-5.3:nitro` by default.
+- [ ] Consensus and grouping run on `z-ai/glm-5.4:nitro`.
+- [ ] Auto-fix runs on the workflow's `model` input, `z-ai/glm-5.4:nitro` by default.
 
 ## Marker in the PR description
 
