@@ -11,6 +11,7 @@ Completion comments are:
 
 - the review summary at the end of a review round
 - the comment posted when a review could not complete because every agent failed
+- the comment posted when the diff was too big to review
 - the auto-fix comments for each way an auto-fix run ends: fixes applied, no file changes needed, partially completed, failed, and nothing to fix
 - the save-suppressions comments: suppressions saved, no new suppressions, and save failed
 
@@ -64,7 +65,7 @@ A completion comment quotes text from the pull request, and anyone who can comme
 
 ### Review
 
-- [ ] `outcome` is `completed` when at least one agent returned results, and `failed` when every agent failed.
+- [ ] `outcome` is `completed` when at least one agent returned results, and `failed` when every agent failed or the diff was too big to review.
 - [ ] `reviewedSha` is the reviewed commit.
 - [ ] `model` is the model the review agents ran on.
 - [ ] `findingsPost` says how posting the round's findings went (see `reporting/posting-findings.md`): `accepted` when the receiver answered with a 2xx status, `refused` when it answered with any other status, `unreachable` when no answer came, `no-token` when the run could not get an identity token, `invalid-url` when the findings URL is not an `https` URL, and `error` when the run failed on its own side before the receiver could answer, such as failing to build the payload.

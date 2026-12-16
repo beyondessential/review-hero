@@ -38,6 +38,19 @@ Posting runs apart from them, so the GitHub App token never exists on a runner t
 - [ ] The posting job checks out review-hero and the trusted caller config afresh, at the commits the review job recorded before any agent ran, so nothing written on the review job's runner runs in it.
 - [ ] The posting job reads suppressions from its own trusted checkout.
 - [ ] When the review job handed on no results, the posting job reports that every agent failed.
+- [ ] A review where every agent failed fails the posting job once it has reported, so it never shows as a passing check.
+
+## Oversized diffs
+
+A diff too big for the model fails every agent, so a review checks the size first and says so instead.
+
+- [ ] Triage measures the diff after ignored files are stripped, before any model call.
+- [ ] A diff over the limit runs no agents, consensus or second look.
+- [ ] The limit is the caller config's `max_diff_kb`, 2000 by default, and a value that is not a positive number is warned about and treated as the default.
+- [ ] The pull request gets a comment giving the diff's size and the limit, suggesting it is split into smaller pull requests, and listing the largest files in the diff.
+- [ ] The comment is posted whatever `summary-comment` is set to.
+- [ ] The comment's completion block and the findings post report the round as `failed` with no agent runs, so a receiver needs no new outcome.
+- [ ] The review unticks the Review Hero checkbox, leaves earlier review threads as they were, and does not fail the check.
 
 ## Findings
 

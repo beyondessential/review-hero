@@ -86,6 +86,7 @@ jobs:
     # were, whatever an agent did to this runner afterwards.
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
+      oversized: ${{ steps.triage.outputs.oversized }}
       voters: ${{ steps.triage.outputs.voters }}
       agent_names: ${{ steps.triage.outputs.agent_names }}
       agent_model: ${{ steps.triage.outputs.agent_model }}
@@ -376,7 +377,7 @@ jobs:
       # The step's own time limit sits inside the job's, so a review whose
       # agents run long still leaves the orchestrator time to post.
       - name: Run review agents
-        if: steps.check.outputs.should_run == 'true'
+        if: steps.check.outputs.should_run == 'true' && steps.triage.outputs.oversized == ''
         timeout-minutes: 40
         # Shared with the second look below, so both drivers always run with
         # the same model, keys and limits. Each sets its own TIME_BUDGET_MS.
@@ -410,7 +411,7 @@ jobs:
       # Voter consensus per agent, before the GitHub token exists. It also
       # names the contested areas worth a second look.
       - name: Apply consensus
-        if: always() && steps.check.outputs.should_run == 'true'
+        if: always() && steps.check.outputs.should_run == 'true' && steps.triage.outputs.oversized == ''
         id: consensus
         # Model calls only; bounded so a hung call cannot eat the orchestrator's
         # time. If it fails, the orchestrator posts without consensus, so the
@@ -554,6 +555,8 @@ jobs:
           CONSENSUS_PATH: ${{ runner.temp }}/review/consensus.json
           # Posted from without consensus when the consensus step left no outcome.
           ARTIFACTS_DIR: ${{ runner.temp }}/review/results
+          # Set when triage found the diff too big to review, so no agents ran.
+          OVERSIZED_DIFF: ${{ needs.review.outputs.oversized }}
           VOTERS: ${{ needs.review.outputs.voters }}
           AGENT_NAMES: ${{ needs.review.outputs.agent_names }}
           AGENT_MODEL: ${{ needs.review.outputs.agent_model }}

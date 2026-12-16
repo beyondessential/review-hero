@@ -171,6 +171,9 @@ ignore_patterns:
   - "some-generated-dir/**"
   - "*.auto.ts"
 
+# Largest diff to review, in KB, after ignored files are stripped (default 2000).
+max_diff_kb: 2000
+
 # Custom agents — one entry per .md file in .github/review-hero/prompts/
 agents:
   project-conventions:
@@ -227,6 +230,10 @@ These files are always stripped from the diff before triage and agent input:
 - `*.generated.*`
 
 Extend this list with `ignore_patterns` in your config.
+
+### Diff size limit
+
+A diff over `max_diff_kb` (2000 by default, measured after ignored files are stripped) is not reviewed. Review Hero comments with the diff's size and its largest files instead, whatever `summary-comment` is set to, and makes no model calls. A diff too big for the model would otherwise fail every agent.
 
 ## Noise reduction
 
@@ -404,7 +411,7 @@ Posted at the end of a review round, or when a review could not complete.
 
 | Field | Description |
 |-------|-------------|
-| `outcome` | `completed` when at least one agent returned results, `failed` when every agent failed |
+| `outcome` | `completed` when at least one agent returned results, `failed` when every agent failed or the diff was [too big to review](#diff-size-limit) |
 | `reviewedSha` | The commit that was reviewed |
 | `model` | The model the review agents ran on |
 | `findingsPost` | How [posting the round's findings](#posting-findings-as-data) went: `accepted` (the receiver answered with a 2xx), `refused` (any other answer), `unreachable` (no answer), `no-token` (the run could not get an identity token), `invalid-url` (`findings-url` is not an `https` URL) or `error` (the run failed on its own side before the receiver could answer, such as building the payload). Left out when `findings-url` is empty |

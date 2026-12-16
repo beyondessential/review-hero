@@ -18,6 +18,7 @@
  *   ARTIFACTS_DIR       — Agent result files, posted from without consensus when
  *                         there is no consensus outcome
  *   VOTERS              — Voters each agent ran, reported when there is no consensus outcome
+ *   OVERSIZED_DIFF      — JSON from triage when the diff was too big to review (optional)
  *   AGENT_NAMES         — JSON map of agent key → display name
  *   APP_SLUG            — Slug of the GitHub App (e.g. "review-hero")
  *   SUPPRESSIONS_PATH   — Path to local suppressions YAML file (optional)
@@ -90,6 +91,23 @@ function loadAgentNames() {
 function buildInlineComment(f, agentNames) {
   const agentName = agentNames[f.agent] ?? f.agent;
   return `**[${agentName}]** \`${f.severity}\`\n\n${f.comment}`;
+}
+
+function formatSize(bytes) {
+  return bytes >= 1_000_000
+    ? `${Number((bytes / 1_000_000).toFixed(1))} MB`
+    : `${Math.ceil(bytes / 1000)} KB`;
+}
+
+/** The comment for a diff too big to review. Paths are the pull request author's text. */
+// spec: RUN#oversized-diffs
+function buildOversizedComment({ size, limit, largestFiles }) {
+  const files = largestFiles
+    .map((f) => `- \`${f.path.replace(/[`\r\n]/g, "")}\` (${formatSize(f.size)})`)
+    .join("\n");
+  return stripCompletionBlocks(
+    `🦸 **Review Hero** skipped this PR because the diff is too big to review (${formatSize(size)}, limit ${formatSize(limit)}). Could it be split into smaller PRs?\n\nLargest files:\n${files}`,
+  );
 }
 
 // ── GitHub API ───────────────────────────────────────────────────────────────
@@ -336,6 +354,21 @@ async function main() {
 
   console.log(`Orchestrating AI review for PR #${prNumber}`);
 
+  // ── Too big to review ─────────────────────────────────────────────────
+  // Posted whatever `summary-comment` says: the receiver's copy of the round
+  // has no findings, and cannot say why. Earlier review threads are left
+  // alone, since nothing has looked at them again.
+  // spec: RUN#oversized-diffs
+  if (process.env.OVERSIZED_DIFF) {
+    const skipped = buildReviewResult({ reviewedSha, agentsCompleted: 0, agentsFailed: 0, voters: 0 });
+    const findingsPost = await deliver(skipped, [], []);
+    const block = completion.block({ ...skipped, findingsPost });
+    await postComment(prNumber, `${buildOversizedComment(JSON.parse(process.env.OVERSIZED_DIFF))}\n\n${block}`);
+    console.log("Posted a comment: the diff is too big to review");
+    await uncheckReviewHero(prNumber);
+    return;
+  }
+
   // ── Learn from reactions ──────────────────────────────────────────────
   // Before resolving old threads, check for thumbs-down reactions so we
   // can generate ephemeral suppression rules for this review cycle.
@@ -404,6 +437,10 @@ async function main() {
         `🦸 **Review Hero** was requested${reviewedLink ? ` for ${reviewedLink}` : ""} but could not complete — all agents failed. Check the workflow logs for details.\n\n${block}`,
       );
     }
+    // A review nobody did must not show as a passing check.
+    // spec: RUN#posting
+    console.log("::error::Every review agent failed, so nothing was reviewed");
+    process.exitCode = 1;
     return;
   }
 
@@ -760,4 +797,4 @@ function filteringLine({ consensus, belowThreshold, secondLook, suppressedCount,
   return stats.length > 0 ? stats.join(", ") : null;
 }
 
-export { parseAgentResult, extractJsonArray, buildSummaryHeader, consensusStat, filteringLine, commentPolicy, shouldPost };
+export { buildOversizedComment, parseAgentResult, extractJsonArray, buildSummaryHeader, consensusStat, filteringLine, commentPolicy, shouldPost };

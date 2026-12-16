@@ -184,3 +184,16 @@ test("this repo's own caller grants the identity-token permission to the calling
   assert.equal(caller.jobs.review.with["per-issue-comments"], "standalone");
   assert.equal(caller.jobs.review.with["summary-comment"], "always");
 });
+
+// spec: RUN#oversized-diffs
+test("an oversized diff runs no agents, consensus or second look, and reaches the orchestrator", () => {
+  const step = (name) => job.steps.find((s) => s.name === name);
+  for (const name of ["Run review agents", "Apply consensus"]) {
+    assert.match(step(name).if, /steps\.triage\.outputs\.oversized == ''/, name);
+  }
+  // Consensus is skipped, so it never asks for a second look.
+  assert.match(step("Second look").if, /steps\.consensus\.outputs\.second_look == 'true'/);
+  assert.equal(job.outputs.oversized, "${{ steps.triage.outputs.oversized }}");
+  const orchestrate = workflow.jobs.post.steps.find((s) => s.name === "Run orchestrator");
+  assert.equal(orchestrate.env.OVERSIZED_DIFF, "${{ needs.review.outputs.oversized }}");
+});

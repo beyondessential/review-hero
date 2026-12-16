@@ -60,6 +60,7 @@ Two inputs set this, one for the inline review and one for the summary comment, 
 - [ ] An input with any other value is warned about in the job log and treated as `always`, so a mistake never silences a review.
 - [ ] `standalone` counts the findings as not accepted when the receiver refused them, gave no answer, or errored, when the run had no identity token, when the findings URL is not an `https` URL, and when there is no findings URL.
 - [ ] A review where every agent failed treats its comment as the summary comment, and posts it according to `summary-comment`.
+- [ ] The comment for a diff too big to review is posted whatever either input says (see `review/agent-runs.md`).
 - [ ] A review with `per-issue-comments` set to `standalone` and a findings URL posts its findings before its inline review, so the receiver's answer decides whether the inline review is posted.
 - [ ] A review with `per-issue-comments` set to anything else posts its findings in the order described under When a review posts.
 - [ ] A review that posts its findings before its inline review does not look up its inline comments' GitHub ids, so every finding it posts carries a null comment id, and a findings post that was not accepted is not posted again once the comments are up.
