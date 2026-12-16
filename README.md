@@ -225,6 +225,7 @@ These files are always stripped from the diff before triage and agent input:
 - `bun.lockb`
 - `flake.lock`
 - `*.generated.*`
+- `.workhorse/**`
 
 Extend this list with `ignore_patterns` in your config.
 
