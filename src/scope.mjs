@@ -84,3 +84,43 @@ export function filterDiff(rawDiff, patterns) {
 
   return { filtered: kept.join("\n"), removedFiles };
 }
+
+/**
+ * Largest filtered diff a review takes on, in KB. The agents' model reads about
+ * a million tokens, and a diff runs to roughly three or four characters a
+ * token, so this leaves an agent about half its context for reading code.
+ */
+export const DEFAULT_MAX_DIFF_KB = 2000;
+
+/** The caller's `max_diff_kb`, or the default when it is unset or not a positive number. */
+// spec: RUN#oversized-diffs
+export function maxDiffKb(config) {
+  const value = config?.max_diff_kb;
+  if (value === undefined || value === null) return DEFAULT_MAX_DIFF_KB;
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) return value;
+  console.warn(`max_diff_kb is not a positive number, so the default of ${DEFAULT_MAX_DIFF_KB} applies`);
+  return DEFAULT_MAX_DIFF_KB;
+}
+
+/**
+ * Check a filtered diff against the size limit.
+ * Returns null when it fits, or its size, the limit and its largest files, in bytes.
+ */
+// spec: RUN#oversized-diffs
+export function findOversizedDiff(diff, limitKb, { maxFiles = 5 } = {}) {
+  const size = Buffer.byteLength(diff);
+  const limit = limitKb * 1000;
+  if (size <= limit) return null;
+
+  const sizes = new Map();
+  let file = null;
+  for (const line of diff.split("\n")) {
+    file = diffGitPath(line) ?? file;
+    if (file !== null) sizes.set(file, (sizes.get(file) ?? 0) + Buffer.byteLength(line) + 1);
+  }
+  const largestFiles = [...sizes]
+    .map(([path, bytes]) => ({ path, size: bytes }))
+    .sort((a, b) => b.size - a.size)
+    .slice(0, maxFiles);
+  return { size, limit, largestFiles };
+}

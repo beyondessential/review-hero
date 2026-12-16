@@ -269,6 +269,20 @@ export function filterDiff(
   patterns: string[],
 ): { filtered: string; removedFiles: string[] };
 
+/** Sizes in bytes. */
+export interface OversizedDiff {
+  size: number;
+  limit: number;
+  largestFiles: { path: string; size: number }[];
+}
+export const DEFAULT_MAX_DIFF_KB: number;
+export function maxDiffKb(config: Record<string, unknown>): number;
+export function findOversizedDiff(
+  diff: string,
+  limitKb: number,
+  options?: { maxFiles?: number },
+): OversizedDiff | null;
+
 // ── Prompt assembly ──────────────────────────────────────────────────────────
 
 export interface BasePromptOptions {

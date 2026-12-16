@@ -56,6 +56,9 @@ export {
   globMatch,
   simpleWildcard,
   filterDiff,
+  DEFAULT_MAX_DIFF_KB,
+  maxDiffKb,
+  findOversizedDiff,
 } from "./scope.mjs";
 
 export {

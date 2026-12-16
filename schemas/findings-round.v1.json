@@ -20,7 +20,7 @@
         "sha": { "type": ["string", "null"], "description": "The Review Hero commit that ref resolved to." }
       }
     },
-    "outcome": { "enum": ["completed", "failed"], "description": "`failed` when every agent failed." },
+    "outcome": { "enum": ["completed", "failed"], "description": "`failed` when every agent failed or the diff was too big to review." },
     "reviewedSha": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "The commit that was reviewed." },
     "model": { "type": "string", "description": "The model the review agents ran on." },
     "counts": {

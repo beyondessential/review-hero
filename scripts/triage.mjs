@@ -2,6 +2,7 @@
  * Review Hero — Triage
  *
  * 1. Reads the PR diff and strips ignored file patterns
+ *    - a diff still over the size limit ends triage here, and no agents run
  * 2. Discovers base agents (from review-hero prompts/) and custom agents
  *    (from the caller repo's .github/review-hero/)
  * 3. Asks the filter model which agents are relevant
@@ -25,6 +26,8 @@ import {
   DEFAULT_IGNORE_PATTERNS,
   diffGitPath,
   filterDiff,
+  findOversizedDiff,
+  maxDiffKb,
   loadCallerConfig,
   discoverBaseAgents,
   discoverCustomAgents,
@@ -76,6 +79,19 @@ if (removedFiles.length > 0) {
   console.log(
     `Filtered ${removedFiles.length} ignored file(s): ${removedFiles.join(", ")}`,
   );
+}
+
+// Checked before any model call, so an oversized diff costs nothing.
+// spec: RUN#oversized-diffs
+const oversized = findOversizedDiff(filteredDiff, maxDiffKb(config));
+if (oversized) {
+  console.log(
+    `::warning::Not reviewing: the diff is ${oversized.size} bytes, over the limit of ${oversized.limit}`,
+  );
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `oversized=${JSON.stringify(oversized)}\n`);
+  }
+  process.exit(0);
 }
 
 // Extract changed file paths from the filtered diff
