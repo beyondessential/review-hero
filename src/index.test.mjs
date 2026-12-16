@@ -15,7 +15,9 @@ import {
   groupAllFindings,
   loadCallerConfig,
   discoverBaseAgents,
+  DEFAULT_IGNORE_PATTERNS,
   filterDiff,
+  globMatch,
   createOpenRouterModelCaller,
   FILTER_MODEL,
   nearestDiffLine,
@@ -165,6 +167,14 @@ test("loadCallerConfig parses config.yml via the JS parser", () => {
   const config = loadCallerConfig(callerDir);
   assert.equal(config.project, "Demo");
   assert.deepEqual(config.ignore_patterns, ["*.pem"]);
+});
+
+test("the built-in patterns leave Workhorse's folder out at any depth", () => {
+  const ignored = (path) => DEFAULT_IGNORE_PATTERNS.some((pattern) => globMatch(pattern, path));
+  assert.deepEqual(
+    [".workhorse/specs/review/agent-runs.md", ".workhorse/plan.md", "docs/.workhorse/plan.md", "src/workhorse/index.mjs"].map(ignored),
+    [true, true, false, false],
+  );
 });
 
 test("filterDiff strips ignored files and keeps in-scope files", () => {

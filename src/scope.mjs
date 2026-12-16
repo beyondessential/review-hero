@@ -10,7 +10,7 @@ import { basename } from "node:path";
 
 import { diffGitPath } from "./hunks.mjs";
 
-/** Files never worth reviewing — dependency lockfiles and generated output. */
+/** Files never worth reviewing — dependency lockfiles, generated output and Workhorse's own files. */
 export const DEFAULT_IGNORE_PATTERNS = [
   "package-lock.json",
   "yarn.lock",
@@ -23,6 +23,7 @@ export const DEFAULT_IGNORE_PATTERNS = [
   "bun.lockb",
   "flake.lock",
   "*.generated.*",
+  ".workhorse/**",
 ];
 
 /**
